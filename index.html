@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fb" />
+    <meta
+      name="description"
+      content="Pictos Faciles, une communication par pictogrammes pensée pour tablette."
+    />
+    <title>Pictos Faciles</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Pictos Faciles">
+          <span class="brand-mark" aria-hidden="true">•••</span>
+          <span>PICTOS FACILES</span>
+        </div>
+        <button class="save-button" id="saveButton" type="button" title="Enregistrer les préférences">
+          <span aria-hidden="true">💾</span> Enregistrer
+        </button>
+      </header>
+
+      <section class="communication-bar" aria-label="Phrase en construction">
+        <div class="sentence-board" id="sentenceBoard" aria-live="polite" aria-atomic="true">
+          <span class="speech-bubble" aria-hidden="true">▱</span>
+          <span id="sentenceText">Touche des images pour former une phrase…</span>
+        </div>
+        <div class="main-controls" aria-label="Commandes de phrase">
+          <button class="control-button read-button" id="readButton" type="button">
+            <span class="control-icon" aria-hidden="true">🔊</span>
+            <span>Lire</span>
+          </button>
+          <button class="control-button undo-button" id="undoButton" type="button">
+            <span class="control-icon" aria-hidden="true">↩</span>
+            <span>Retour</span>
+          </button>
+          <button class="control-button clear-button" id="clearButton" type="button">
+            <span class="control-icon" aria-hidden="true">⌫</span>
+            <span>Vider</span>
+          </button>
+          <button class="utility-button health-shortcut" id="healthShortcut" type="button">
+            <span aria-hidden="true">📘</span> SantéBD
+          </button>
+          <button class="utility-button icon-only" id="timerShortcut" type="button" aria-label="Ouvrir le minuteur">⏱</button>
+          <button class="utility-button icon-only" id="lockButton" type="button" aria-pressed="false" aria-label="Verrouiller les commandes">▣</button>
+          <button class="utility-button icon-only" id="editShortcut" type="button" aria-pressed="false" aria-label="Modifier les cartes">✎</button>
+          <button class="utility-button icon-only" id="settingsButton" type="button" aria-label="Ouvrir les réglages">⚙</button>
+        </div>
+      </section>
+
+      <nav class="quick-actions" id="quickActions" aria-label="Expressions rapides"></nav>
+
+      <main class="main-content">
+        <nav class="category-nav" id="categoryNav" aria-label="Catégories de pictogrammes"></nav>
+
+        <section class="category-heading" aria-labelledby="categoryTitle">
+          <div class="category-heading-copy">
+            <span class="category-dot" id="categoryDot" aria-hidden="true"></span>
+            <span class="category-heading-icon" id="categoryHeadingIcon" aria-hidden="true"></span>
+            <h1 id="categoryTitle">Mots-outils &amp; Social</h1>
+            <span class="card-count" id="cardCount">22 cartes</span>
+          </div>
+          <div class="category-actions">
+            <button class="secondary-action" id="editCardsButton" type="button">✏️ Modifier les cartes</button>
+            <button class="primary-action" id="addCategoryButton" type="button">＋ Ajouter une catégorie</button>
+            <button class="dark-action" id="addCardButton" type="button">＋ Ajouter une carte</button>
+          </div>
+        </section>
+
+        <section class="tool-panel" id="toolPanel" aria-live="polite"></section>
+        <section class="cards-grid" id="cardsGrid" aria-label="Cartes de communication"></section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

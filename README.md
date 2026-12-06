@@ -9,7 +9,7 @@ Version tablette d’une application de communication par pictogrammes.
 3. Lance le serveur :
 
 ```bash
-node server.js
+node local/server.js
 ```
 
 4. Ouvre [http://localhost:4174](http://localhost:4174).

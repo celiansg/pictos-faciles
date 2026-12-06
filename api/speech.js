@@ -1,4 +1,6 @@
-const DEFAULT_VOICE_ID = "3Der36ngGviAduIH23jl";
+// Sarah is a built-in female voice that remains available to API users on the
+// free plan. French is rendered through the multilingual model below.
+const DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
 const DEFAULT_MODEL_ID = "eleven_multilingual_v2";
 
 module.exports = async function speechHandler(req, res) {

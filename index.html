@@ -79,6 +79,46 @@
       </footer>
     </div>
 
+    <dialog class="add-card-dialog" id="addCardDialog" aria-labelledby="addCardDialogTitle">
+      <form class="add-card-form" id="addCardForm">
+        <div class="dialog-header">
+          <div>
+            <p class="dialog-kicker">Nouvelle carte</p>
+            <h2 id="addCardDialogTitle">Ajouter une carte</h2>
+          </div>
+          <button class="dialog-close" id="closeAddCardDialog" type="button" aria-label="Fermer">×</button>
+        </div>
+
+        <label class="field-label" for="addCardCategory">Emplacement / catégorie</label>
+        <select class="field-control" id="addCardCategory" required></select>
+
+        <label class="field-label" for="addCardLabel">Nom de la carte <span aria-hidden="true">*</span></label>
+        <input class="field-control" id="addCardLabel" type="text" placeholder="Ex : Yaourt, Piscine, Fatigué…" autocomplete="off" required />
+
+        <label class="field-label" for="addCardSpeech">Mot ou phrase prononcé(e) <span class="field-hint">(optionnel)</span></label>
+        <input class="field-control" id="addCardSpeech" type="text" placeholder="Laisser vide pour lire le nom affiché" autocomplete="off" />
+
+        <div class="add-card-preview" id="addCardPreview" aria-live="polite">
+          <span class="preview-placeholder">Aperçu du pictogramme</span>
+        </div>
+
+        <div class="arasaac-search-box">
+          <label class="field-label" for="arasaacSearchInput">Chercher un pictogramme ARASAAC</label>
+          <div class="search-row">
+            <input class="field-control" id="arasaacSearchInput" type="search" placeholder="Ex : piscine, chocolat, vélo…" autocomplete="off" />
+            <button class="dark-action search-button" id="arasaacSearchButton" type="button">🔎 Chercher</button>
+          </div>
+          <p class="search-help">Choisis ensuite le pictogramme qui correspond le mieux.</p>
+          <div class="arasaac-results" id="arasaacResults" role="listbox" aria-label="Résultats ARASAAC"></div>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="secondary-action" id="cancelAddCard" type="button">Annuler</button>
+          <button class="primary-action" id="confirmAddCard" type="submit" disabled>Ajouter la carte</button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="./assets/app.js" defer></script>
   </body>

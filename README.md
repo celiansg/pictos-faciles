@@ -14,7 +14,7 @@ node local/server.js
 
 4. Ouvre [http://localhost:4174](http://localhost:4174).
 
-Sur une tablette qui possède une voix française, le bouton Lire utilise d’abord cette voix système pour obtenir une prononciation vraiment française. ElevenLabs reste disponible en secours avec Sarah, une voix féminine intégrée autorisée par l’API gratuite, et le modèle multilingue. Le serveur conserve la clé API hors du navigateur.
+Le bouton Lire utilise la voix française du système de la tablette et attend son chargement avant de parler. Il ne bascule pas vers une voix anglaise. Si aucune voix française n’est installée, l’application affiche un message au lieu de prononcer la phrase avec un accent anglais. L’API ElevenLabs reste préparée pour une future voix française de bibliothèque avec une formule compatible.
 
 ## Pictogrammes ARASAAC
 

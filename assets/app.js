@@ -299,48 +299,19 @@ async function speakSentence() {
   if (!state.sentence.length) return showToast("Choisis d’abord une image");
   stopAudio();
   const text = state.sentence.map((entry) => entry.speech).join(" ");
+  setReadButtonLoading(true);
 
   // On a tablet, prefer a French system voice: unlike an English ElevenLabs
   // voice reading French, it keeps the pronunciation and rhythm natural.
-  const frenchVoice = getFrenchBrowserVoice();
+  const frenchVoice = await waitForFrenchBrowserVoice();
   if (frenchVoice) {
     speakNativeSentence(text, frenchVoice);
-    showToast("Voix française de la tablette");
+    showToast(`Voix française : ${frenchVoice.name}`);
+    setReadButtonLoading(false);
     return;
   }
-
-  setReadButtonLoading(true);
-
-  try {
-    const response = await fetch("/api/speech", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    });
-    if (!response.ok) {
-      let details = "ElevenLabs est indisponible";
-      try {
-        const payload = await response.json();
-        details = payload.error || details;
-      } catch {
-        // Keep the friendly fallback message when the proxy returns non-JSON data.
-      }
-      throw new Error(details);
-    }
-
-    const audioUrl = URL.createObjectURL(await response.blob());
-    const audio = new Audio(audioUrl);
-    state.audio = audio;
-    state.audioUrl = audioUrl;
-    audio.addEventListener("ended", stopAudio, { once: true });
-    await audio.play();
-  } catch (error) {
-    console.warn("ElevenLabs unavailable, using the local voice fallback.", error);
-    showToast("ElevenLabs indisponible · voix locale utilisée");
-    speakNativeSentence(text);
-  } finally {
-    setReadButtonLoading(false);
-  }
+  showToast("Aucune voix française installée sur la tablette");
+  setReadButtonLoading(false);
 }
 
 function getFrenchBrowserVoice() {
@@ -351,6 +322,26 @@ function getFrenchBrowserVoice() {
   if (!frenchVoices.length) return null;
 
   return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|femme|female/i.test(voice.name)) || frenchVoices[0];
+}
+
+function waitForFrenchBrowserVoice() {
+  const currentVoice = getFrenchBrowserVoice();
+  if (currentVoice) return Promise.resolve(currentVoice);
+  if (!("speechSynthesis" in window)) return Promise.resolve(null);
+
+  return new Promise((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.speechSynthesis.removeEventListener("voiceschanged", finish);
+      resolve(getFrenchBrowserVoice());
+    };
+
+    window.speechSynthesis.addEventListener("voiceschanged", finish, { once: true });
+    window.speechSynthesis.getVoices();
+    window.setTimeout(finish, 1800);
+  });
 }
 
 function speakNativeSentence(text, voice = null) {

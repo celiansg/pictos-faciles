@@ -189,6 +189,12 @@ input:focus-visible {
 .health-shortcut { color: #075079; border-color: #32a9f6; }
 .icon-only { padding-inline: 12px; color: var(--ink); font-size: 24px; }
 .icon-only[aria-pressed="true"] { background: var(--lemon); border-color: var(--ink); }
+.icon-only.is-holding { background: var(--lemon); border-color: var(--ink); animation: lock-hold-pulse 1s ease-in-out infinite; }
+
+@keyframes lock-hold-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 196, 48, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(244, 196, 48, .35); }
+}
 
 .quick-actions {
   border-top: 2px solid var(--soft-line);

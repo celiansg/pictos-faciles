@@ -1,89 +1,92 @@
 const QUICK_ACTIONS = [
-  { label: "Oui", icon: "✓", tone: "mint" },
-  { label: "Non", icon: "✕", tone: "blush" },
-  { label: "Je veux", icon: "🤲", tone: "mint" },
-  { label: "Je ne veux pas", icon: "🚫", tone: "blush" },
-  { label: "Aide-moi", icon: "🆘", tone: "lavender" },
-  { label: "Stop", icon: "🛑", tone: "blush" },
-  { label: "Encore", icon: "🔄", tone: "sky" },
-  { label: "Toilettes", icon: "🚻", tone: "peach" },
+  { label: "Oui", icon: 5584, tone: "mint" },
+  { label: "Non", icon: 5526, tone: "blush" },
+  { label: "Je veux", icon: 5441, tone: "mint" },
+  { label: "Je ne veux pas", icon: 5525, tone: "blush" },
+  { label: "Aide-moi", icon: 7171, tone: "lavender" },
+  { label: "Stop", icon: 8289, tone: "blush" },
+  { label: "Encore", icon: 32753, tone: "sky" },
+  { label: "Toilettes", icon: 5921, tone: "peach" },
 ];
 
 const DEFAULT_CATEGORIES = [
   {
     id: "social",
     label: "Mots-outils & Social",
-    icon: "💬",
+    icon: 6944,
     color: "#5c64e9",
     tabColor: "#e1e9ff",
     cards: [
-      ["Je / Moi", "🙋", "lemon"], ["Toi", "👉", "lemon"], ["Il / Elle", "🧑‍🤝‍🧑", "lemon"], ["Nous", "👫", "lemon"], ["Bonjour", "👋", "lavender"], ["Au revoir", "👋", "lavender"],
-      ["Merci", "🙏", "lavender"], ["S’il te plaît", "🤲", "lavender"], ["Pardon", "🙇", "lavender"], ["Bravo", "🎉", "lavender"], ["C’est fini", "🏁", "mint"], ["Quoi ?", "❓", "sky"],
-      ["Qui ?", "🧍❓", "sky"], ["Pourquoi ?", "🤔", "sky"], ["Où ?", "📍", "sky"], ["Quand ?", "⏰", "sky"], ["Avec", "➕", "white"], ["Sans", "🚫", "white"],
-      ["Plus", "➕", "sky"], ["Moins", "➖", "sky"], ["Grand", "↕️", "sky"], ["Petit", "↕️", "sky"],
+      ["Je / Moi", 6632, "lemon"], ["Toi", 6625, "lemon"], ["Il / Elle", 6481, "lemon"], ["Nous", 7183, "lemon"], ["Bonjour", 6944, "lavender"], ["Au revoir", 6028, "lavender"],
+      ["Merci", 8129, "lavender"], ["S’il te plaît", 38907, "lavender"], ["Pardon", 11625, "lavender"], ["Bravo", 38566, "lavender"], ["C’est fini", 8081, "mint"], ["Quoi ?", 22620, "sky"],
+      ["Qui ?", 9853, "sky"], ["Pourquoi ?", 36719, "sky"], ["Où ?", 7764, "sky"], ["Quand ?", 32874, "sky"], ["Avec", 7064, "white"], ["Sans", 7813, "white"],
+      ["Plus", 3220, "sky"], ["Moins", 5512, "sky"], ["Grand", 25782, "sky"], ["Petit", 25839, "sky"],
     ],
   },
   {
     id: "food",
     label: "Manger & Boire",
-    icon: "🍽️",
+    icon: 6456,
     color: "#ff7b28",
     tabColor: "#ffefd9",
     cards: [
-      ["Manger", "🍽️", "mint"], ["Boire", "🥤", "mint"], ["Verre d’eau", "🚰", "peach"], ["Coca-Cola", "🥤", "peach"], ["Café", "☕", "peach"], ["Jus de fruit", "🍹", "peach"],
-      ["Lait", "🥛", "peach"], ["Chocolat", "🍫", "peach"], ["Pain", "🥖", "peach"], ["Pain de mie", "🍞", "peach"], ["Beurre", "🧈", "peach"], ["Confiture", "🍯", "peach"],
-      ["Gâteau", "🍰", "peach"], ["Fruit", "🍎", "peach"], ["Pomme", "🍎", "peach"], ["Banane", "🍌", "peach"], ["Yaourt", "🥣", "peach"], ["Fromage", "🧀", "peach"],
-      ["Viande", "🥩", "peach"], ["Poulet", "🍗", "peach"], ["Poisson", "🐟", "peach"], ["Pâtes", "🍝", "peach"], ["Riz", "🍚", "peach"], ["Légumes", "🥦", "peach"], ["Soupe", "🍲", "peach"],
-      ["C’est chaud", "🥵", "sky"], ["C’est froid", "🧊", "sky"], ["C’est bon", "😋", "sky"],
+      ["Manger", 6456, "mint"], ["Boire", 6061, "mint"], ["Verre d’eau", 32464, "peach"], ["Coca-Cola", 2338, "peach"], ["Café", 24479, "peach"], ["Jus de fruit", 11461, "peach"],
+      ["Lait", 2445, "peach"], ["Chocolat", 25940, "peach"], ["Pain", 2494, "peach"], ["Pain de mie", 2865, "peach"], ["Beurre", 2461, "peach"], ["Confiture", 2470, "peach"],
+      ["Gâteau", 2502, "peach"], ["Fruit", 28339, "peach"], ["Pomme", 2462, "peach"], ["Banane", 2530, "peach"], ["Yaourt", 2618, "peach"], ["Fromage", 2541, "peach"],
+      ["Viande", 2316, "peach"], ["Poulet", 4952, "peach"], ["Poisson", 2519, "peach"], ["Pâtes", 8652, "peach"], ["Riz", 6911, "peach"], ["Légumes", 29131, "peach"], ["Soupe", 2573, "peach"],
+      ["C’est chaud", 2300, "sky"], ["C’est froid", 4652, "sky"], ["C’est bon", 4581, "sky"],
     ],
   },
   {
     id: "emotions",
     label: "Émotions & Corps",
-    icon: "😊",
+    icon: 35547,
     color: "#f6a600",
     tabColor: "#fff3c9",
     cards: [
-      ["Content", "😀", "sky"], ["Triste", "☹️", "sky"], ["En colère", "😠", "blush"], ["J’ai peur", "😨", "sky"], ["Fatigué", "😮‍💨", "sky"], ["J’ai mal", "🤕", "blush"],
-      ["Malade", "🤒", "blush"], ["Dormir", "😴", "mint"], ["Câlin", "🫂", "lavender"], ["Calme", "😌", "sky"], ["Trop de bruit", "🔊", "blush"], ["Tête", "🙂", "peach"],
-      ["Ventre", "🫃", "peach"], ["Dents", "🦷", "peach"], ["Laver les mains", "🧼", "mint"], ["S’habiller", "🧍", "mint"], ["Chaussures", "👠", "peach"], ["Manteau", "🧥", "peach"],
+      ["Content", 35547, "sky"], ["Triste", 35545, "sky"], ["En colère", 35567, "blush"], ["J’ai peur", 10261, "sky"], ["Fatigué", 35537, "sky"], ["J’ai mal", 2367, "blush"],
+      ["Malade", 3308, "blush"], ["Dormir", 6479, "mint"], ["Câlin", 4550, "lavender"], ["Calme", 31310, "sky"], ["Trop de bruit", 7157, "blush"], ["Tête", 2673, "peach"],
+      ["Ventre", 2786, "peach"], ["Dents", 10267, "peach"], ["Laver les mains", 8977, "mint"], ["S’habiller", 6627, "mint"], ["Chaussures", 32922, "peach"], ["Manteau", 2242, "peach"],
     ],
   },
   {
     id: "activities",
     label: "Activités & Lieux",
-    icon: "🏃",
+    icon: 23392,
     color: "#16ad8a",
     tabColor: "#d8faeb",
     cards: [
-      ["Jouer", "🧩", "mint"], ["Promenade", "🌳", "mint"], ["Musique", "🎵", "peach"], ["Télévision", "📺", "peach"], ["Tablette", "📱", "peach"], ["Livre", "📖", "peach"],
-      ["Dessiner", "✍️", "mint"], ["Ballon", "🏐", "peach"], ["Vélo", "🚲", "peach"], ["Piscine", "🏊", "peach"], ["Maison", "🏠", "peach"], ["Voiture", "🚗", "peach"],
-      ["École / Centre", "🏫", "peach"], ["Parc", "🛝", "peach"], ["Magasin", "🏪", "peach"], ["Médecin", "🩺", "peach"], ["Douche", "🚿", "mint"], ["Sport", "⚽", "mint"],
-      ["Pétanque", "🟡", "peach"], ["Équitation", "🐎", "peach"],
+      ["Jouer", 23392, "mint"], ["Promenade", 31839, "mint"], ["Musique", 24791, "peach"], ["Télévision", 25498, "peach"], ["Tablette", 28099, "peach"], ["Livre", 25191, "peach"],
+      ["Dessiner", 8088, "mint"], ["Ballon", 3241, "peach"], ["Vélo", 6935, "peach"], ["Piscine", 30516, "peach"], ["Maison", 6964, "peach"], ["Voiture", 2339, "peach"],
+      ["École / Centre", 32446, "peach"], ["Parc", 2859, "peach"], ["Magasin", 35695, "peach"], ["Médecin", 6561, "peach"], ["Douche", 32426, "mint"], ["Sport", 7010, "mint"],
+      ["Pétanque", 3287, "peach"], ["Équitation", 27627, "peach"],
     ],
   },
   {
     id: "timer",
     label: "Temps & Minuteur",
-    icon: "⏱️",
+    icon: 32747,
     color: "#f13d67",
     tabColor: "#ffe1e7",
     cards: [
-      ["Attends un peu", "🧍", "lavender"], ["Maintenant", "⏱️", "lavender"], ["Bientôt", "👋", "lavender"], ["Encore un peu", "🔄", "lavender"], ["C’est fini", "🏁", "blush"], ["Faire une pause", "🛝", "mint"],
+      ["Attends un peu", 36914, "lavender"], ["Maintenant", 32747, "lavender"], ["Bientôt", 5896, "lavender"], ["Encore un peu", 37163, "lavender"], ["C’est fini", 8081, "blush"], ["Faire une pause", 27339, "mint"],
     ],
   },
   {
     id: "health",
     label: "Santé & Douleur",
-    icon: "🩺",
+    icon: 6561,
     color: "#ef476f",
     tabColor: "#ffe1e7",
     cards: [
-      ["Médicament", "💊", "peach"], ["Pansement", "🩹", "peach"], ["Fièvre", "🤒", "blush"], ["J’ai froid", "🥶", "sky"], ["Fatigué", "😮‍💨", "sky"], ["Mal à la tête", "🤕", "blush"],
-      ["Mal au ventre", "🤢", "blush"], ["Mal à la gorge", "🤒", "blush"], ["Mal aux oreilles", "👂", "blush"], ["Mal aux dents", "🦷", "blush"], ["Besoin de repos", "🛌", "mint"], ["Docteur", "🩺", "peach"],
+      ["Médicament", 8359, "peach"], ["Pansement", 8331, "peach"], ["Fièvre", 32530, "blush"], ["J’ai froid", 35557, "sky"], ["Fatigué", 35537, "sky"], ["Mal à la tête", 28754, "blush"],
+      ["Mal au ventre", 28765, "blush"], ["Mal à la gorge", 28762, "blush"], ["Mal aux oreilles", 2871, "blush"], ["Mal aux dents", 28757, "blush"], ["Besoin de repos", 24503, "mint"], ["Docteur", 6561, "peach"],
     ],
   },
 ];
+
+const ARASAAC_IMAGE_BASE = "https://static.arasaac.org/pictograms";
+const ARASAAC_FALLBACK_ID = 3220;
 
 const state = {
   categories: loadCategories(),
@@ -122,10 +125,36 @@ function clone(value) {
 function loadCategories() {
   try {
     const saved = JSON.parse(localStorage.getItem("pictos-categories"));
-    return Array.isArray(saved) && saved.length ? saved : clone(DEFAULT_CATEGORIES);
+    return Array.isArray(saved) && saved.length ? normalizeCategories(saved) : clone(DEFAULT_CATEGORIES);
   } catch {
     return clone(DEFAULT_CATEGORIES);
   }
+}
+
+function normalizeCategories(categories) {
+  return categories.map((category) => ({
+    ...category,
+    icon: Number.isInteger(Number(category.icon)) ? Number(category.icon) : 6944,
+    cards: Array.isArray(category.cards)
+      ? category.cards.map(([label, icon, tone]) => [label, normalizePictogramId(label, icon), tone || "white"])
+      : [],
+  }));
+}
+
+function normalizePictogramId(label, icon) {
+  const parsed = Number(icon);
+  if (Number.isInteger(parsed) && parsed > 0) return parsed;
+  const builtInCard = DEFAULT_CATEGORIES.flatMap((category) => category.cards).find((card) => card[0] === label);
+  return builtInCard?.[1] || ARASAAC_FALLBACK_ID;
+}
+
+function pictogramUrl(id) {
+  const pictogramId = Number.isInteger(Number(id)) && Number(id) > 0 ? Number(id) : ARASAAC_FALLBACK_ID;
+  return `${ARASAAC_IMAGE_BASE}/${pictogramId}/${pictogramId}_500.png`;
+}
+
+function pictogramMarkup(id, label, className = "card-icon") {
+  return `<img class="${className}" src="${pictogramUrl(id)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" />`;
 }
 
 function activeCategory() {
@@ -142,7 +171,7 @@ function setActiveCategory(id) {
 function renderQuickActions() {
   els.quickActions.innerHTML = QUICK_ACTIONS.map((item) => `
     <button class="quick-action" data-tone="${item.tone}" data-label="${item.label}" type="button" aria-label="Ajouter ${item.label}">
-      <span class="quick-action-icon" aria-hidden="true">${item.icon}</span>
+      <span class="quick-action-icon">${pictogramMarkup(item.icon, item.label, "quick-action-picto")}</span>
       <span>${item.label}</span>
     </button>
   `).join("");
@@ -154,7 +183,7 @@ function renderQuickActions() {
 function renderCategoryNav() {
   els.categoryNav.innerHTML = state.categories.map((category) => `
     <button class="category-tab ${category.id === state.activeCategoryId ? "is-active" : ""}" style="--tab-color:${category.tabColor || "#e7edf7"}" type="button" data-category-id="${category.id}">
-      <span class="category-tab-icon" aria-hidden="true">${category.icon}</span>
+      <span class="category-tab-icon">${pictogramMarkup(category.icon, category.label, "category-picto")}</span>
       <span>${category.label}</span>
     </button>
   `).join("");
@@ -165,7 +194,7 @@ function renderCategoryNav() {
 
 function renderHeader(category) {
   els.categoryTitle.textContent = category.label;
-  els.categoryHeadingIcon.textContent = category.icon;
+  els.categoryHeadingIcon.innerHTML = pictogramMarkup(category.icon, category.label, "category-heading-picto");
   els.categoryDot.style.background = category.color;
   els.categoryDot.style.setProperty("--category-color", category.color);
   els.cardCount.textContent = `${category.cards.length} cartes`;
@@ -179,14 +208,14 @@ function renderCards(category) {
     return `
       <button class="card" data-tone="${tone}" data-card-index="${index}" data-label="${escapeHtml(label)}" type="button" aria-label="Ajouter ${escapeHtml(label)}">
         <span class="edit-badge" data-delete-index="${index}" role="button" aria-label="Supprimer ${escapeHtml(label)}">×</span>
-        <span class="card-icon-wrap"><span class="card-icon" aria-hidden="true">${icon}</span></span>
+        <span class="card-icon-wrap">${pictogramMarkup(icon, label)}</span>
         <span class="card-label">${escapeHtml(label)}</span>
       </button>
     `;
   }).join("");
   const addTile = `
     <button class="card add-card-tile" type="button" id="addCardTile" aria-label="Ajouter une carte">
-      <span class="card-icon-wrap"><span class="card-icon" aria-hidden="true">＋</span></span>
+      <span class="card-icon-wrap"><span class="add-card-icon" aria-hidden="true">＋</span></span>
       <span class="card-label">Ajouter une carte</span>
     </button>
   `;
@@ -314,12 +343,25 @@ function addCard() {
   if (state.locked) return showToast("Les commandes sont verrouillées");
   const label = window.prompt("Nom de la nouvelle carte :");
   if (!label?.trim()) return;
-  const icon = window.prompt("Choisis un pictogramme (emoji) :", "⭐") || "⭐";
-  const category = activeCategory();
-  category.cards.push([label.trim(), icon.trim(), "white"]);
-  saveCategories();
-  render();
-  showToast("Carte ajoutée");
+  addArasaacCard(label.trim());
+}
+
+async function addArasaacCard(label) {
+  showToast("Recherche du pictogramme ARASAAC…");
+  try {
+    const response = await fetch(`https://api.arasaac.org/v1/pictograms/fr/search/${encodeURIComponent(label)}`);
+    if (!response.ok) throw new Error("Recherche ARASAAC impossible");
+    const results = await response.json();
+    const pictogramId = results[0]?._id;
+    if (!pictogramId) throw new Error("Aucun pictogramme trouvé");
+    activeCategory().cards.push([label, pictogramId, "white"]);
+    saveCategories();
+    render();
+    showToast("Carte ARASAAC ajoutée");
+  } catch (error) {
+    console.warn("ARASAAC search unavailable", error);
+    showToast("Pictogramme ARASAAC introuvable");
+  }
 }
 
 function addCategory() {
@@ -327,7 +369,7 @@ function addCategory() {
   const label = window.prompt("Nom de la nouvelle catégorie :");
   if (!label?.trim()) return;
   const id = `custom-${Date.now()}`;
-  state.categories.push({ id, label: label.trim(), icon: "⭐", color: "#6e75e8", tabColor: "#e7e9ff", cards: [] });
+  state.categories.push({ id, label: label.trim(), icon: 6944, color: "#6e75e8", tabColor: "#e7e9ff", cards: [] });
   state.activeCategoryId = id;
   saveCategories();
   render();

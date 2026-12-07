@@ -299,6 +299,16 @@ async function speakSentence() {
   if (!state.sentence.length) return showToast("Choisis d’abord une image");
   stopAudio();
   const text = state.sentence.map((entry) => entry.speech).join(" ");
+
+  // On a tablet, prefer a French system voice: unlike an English ElevenLabs
+  // voice reading French, it keeps the pronunciation and rhythm natural.
+  const frenchVoice = getFrenchBrowserVoice();
+  if (frenchVoice) {
+    speakNativeSentence(text, frenchVoice);
+    showToast("Voix française de la tablette");
+    return;
+  }
+
   setReadButtonLoading(true);
 
   try {
@@ -333,16 +343,28 @@ async function speakSentence() {
   }
 }
 
-function speakNativeSentence(text) {
+function getFrenchBrowserVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const frenchVoices = window.speechSynthesis
+    .getVoices()
+    .filter((voice) => /^fr(?:-|_)/i.test(voice.lang));
+  if (!frenchVoices.length) return null;
+
+  return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|femme|female/i.test(voice.name)) || frenchVoices[0];
+}
+
+function speakNativeSentence(text, voice = null) {
   if (!("speechSynthesis" in window)) return showToast("Aucune lecture vocale n’est disponible ici");
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "fr-FR";
+  if (voice) utterance.voice = voice;
   utterance.rate = 0.85;
   window.speechSynthesis.speak(utterance);
 }
 
 function stopAudio() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (state.audio) {
     state.audio.pause();
     state.audio.currentTime = 0;

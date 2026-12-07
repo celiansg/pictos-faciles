@@ -14,7 +14,7 @@ node local/server.js
 
 4. Ouvre [http://localhost:4174](http://localhost:4174).
 
-La voix par défaut est Sarah, une voix féminine intégrée autorisée par l’API gratuite. Le modèle multilingue la fait parler en français. Le serveur conserve la clé API hors du navigateur. Si ElevenLabs n’est pas configuré, le bouton Lire utilise temporairement la voix locale du navigateur.
+Sur une tablette qui possède une voix française, le bouton Lire utilise d’abord cette voix système pour obtenir une prononciation vraiment française. ElevenLabs reste disponible en secours avec Sarah, une voix féminine intégrée autorisée par l’API gratuite, et le modèle multilingue. Le serveur conserve la clé API hors du navigateur.
 
 ## Pictogrammes ARASAAC
 

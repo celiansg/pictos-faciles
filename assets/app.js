@@ -93,7 +93,9 @@ const state = {
   activeCategoryId: localStorage.getItem("pictos-active-category") || "social",
   sentence: [],
   editing: false,
-  locked: false,
+  locked: localStorage.getItem("pictos-locked") === "true",
+  lockHoldTimer: null,
+  suppressNextLockClick: false,
   timer: { seconds: 300, total: 300, running: false, interval: null },
   pain: Number(localStorage.getItem("pictos-pain") || 1),
   audio: null,
@@ -171,7 +173,6 @@ function activeCategory() {
 }
 
 function setActiveCategory(id) {
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   state.activeCategoryId = id;
   localStorage.setItem("pictos-active-category", id);
   render();
@@ -338,6 +339,45 @@ function setReadButtonLoading(isLoading) {
   els.readButton.setAttribute("aria-busy", String(isLoading));
   els.readButton.querySelector(".control-icon").textContent = isLoading ? "⏳" : "🔊";
   els.readButton.querySelector("span:last-child").textContent = isLoading ? "Préparation…" : "Lire";
+}
+
+function syncLockButton() {
+  const button = document.querySelector("#lockButton");
+  if (!button) return;
+  button.textContent = state.locked ? "🔒" : "🔓";
+  button.setAttribute("aria-pressed", String(state.locked));
+  button.setAttribute("aria-label", state.locked ? "Déverrouiller : maintenir le cadenas 3 secondes" : "Verrouiller les commandes");
+  button.title = state.locked ? "Maintenir 3 secondes pour déverrouiller" : "Verrouiller les commandes";
+  button.classList.toggle("is-locked", state.locked);
+}
+
+function setLockState(locked) {
+  cancelUnlockHold();
+  state.locked = locked;
+  localStorage.setItem("pictos-locked", String(locked));
+  if (locked) state.editing = false;
+  syncLockButton();
+  render();
+}
+
+function cancelUnlockHold() {
+  if (state.lockHoldTimer) window.clearTimeout(state.lockHoldTimer);
+  state.lockHoldTimer = null;
+  document.querySelector("#lockButton")?.classList.remove("is-holding");
+}
+
+function beginUnlockHold(event) {
+  if (!state.locked) return;
+  if (event.type === "keydown" && event.repeat) return;
+  event.preventDefault();
+  cancelUnlockHold();
+  event.currentTarget.classList.add("is-holding");
+  showToast("Maintiens le cadenas 3 secondes pour déverrouiller");
+  state.lockHoldTimer = window.setTimeout(() => {
+    state.suppressNextLockClick = true;
+    setLockState(false);
+    showToast("Commandes déverrouillées");
+  }, 3000);
 }
 
 function deleteCard(index) {
@@ -535,11 +575,26 @@ document.querySelector("#addCardButton").addEventListener("click", addCard);
 document.querySelector("#addCategoryButton").addEventListener("click", addCategory);
 document.querySelector("#healthShortcut").addEventListener("click", () => setActiveCategory("health"));
 document.querySelector("#timerShortcut").addEventListener("click", () => setActiveCategory("timer"));
-document.querySelector("#lockButton").addEventListener("click", (event) => {
-  state.locked = !state.locked;
-  event.currentTarget.setAttribute("aria-pressed", String(state.locked));
-  showToast(state.locked ? "Commandes verrouillées" : "Commandes déverrouillées");
+const lockButton = document.querySelector("#lockButton");
+lockButton.addEventListener("click", () => {
+  if (state.suppressNextLockClick) {
+    state.suppressNextLockClick = false;
+    return;
+  }
+  if (!state.locked) {
+    setLockState(true);
+    showToast("Commandes verrouillées");
+  }
 });
+lockButton.addEventListener("pointerdown", beginUnlockHold);
+lockButton.addEventListener("pointerup", cancelUnlockHold);
+lockButton.addEventListener("pointercancel", cancelUnlockHold);
+lockButton.addEventListener("pointerleave", cancelUnlockHold);
+lockButton.addEventListener("keydown", (event) => {
+  if (event.key === " " || event.key === "Enter") beginUnlockHold(event);
+});
+lockButton.addEventListener("keyup", cancelUnlockHold);
 document.querySelector("#settingsButton").addEventListener("click", () => showToast("Réglages : utilisez Enregistrer pour conserver les choix"));
 
+syncLockButton();
 render();

@@ -491,13 +491,15 @@ async function searchArasaac() {
   els.arasaacSearchButton.disabled = true;
   els.arasaacResults.innerHTML = '<p class="search-empty">Recherche des pictogrammes ARASAAC…</p>';
   try {
-    const response = await fetch(`https://api.arasaac.org/v1/pictograms/fr/search/${encodeURIComponent(term)}`, { headers: { Accept: "application/json" } });
+    const response = await fetch(`/api/arasaac?q=${encodeURIComponent(term)}`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Recherche ARASAAC impossible");
     const results = await response.json();
     state.addCardDraft.results = Array.isArray(results) ? results.slice(0, 12) : [];
-    state.addCardDraft.selectedPictogram = null;
+    state.addCardDraft.selectedPictogram = state.addCardDraft.results[0] || null;
     renderArasaacResults();
+    renderAddCardPreview();
     if (!state.addCardDraft.results.length) showToast("Aucun pictogramme ARASAAC trouvé");
+    else showToast("Pictogramme ARASAAC trouvé · tu peux en choisir un autre");
   } catch (error) {
     console.warn("ARASAAC search unavailable", error);
     state.addCardDraft.results = [];

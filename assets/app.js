@@ -96,6 +96,14 @@ const state = {
   locked: localStorage.getItem("pictos-locked") === "true",
   lockHoldTimer: null,
   suppressNextLockClick: false,
+  addCardDraft: {
+    categoryId: "",
+    label: "",
+    speech: "",
+    results: [],
+    selectedPictogram: null,
+    searching: false,
+  },
   timer: { seconds: 300, total: 300, running: false, interval: null },
   pain: Number(localStorage.getItem("pictos-pain") || 1),
   audio: null,
@@ -118,6 +126,16 @@ const els = {
   editCardsButton: document.querySelector("#editCardsButton"),
   addCardButton: document.querySelector("#addCardButton"),
   addCategoryButton: document.querySelector("#addCategoryButton"),
+  addCardDialog: document.querySelector("#addCardDialog"),
+  addCardForm: document.querySelector("#addCardForm"),
+  addCardCategory: document.querySelector("#addCardCategory"),
+  addCardLabel: document.querySelector("#addCardLabel"),
+  addCardSpeech: document.querySelector("#addCardSpeech"),
+  addCardPreview: document.querySelector("#addCardPreview"),
+  arasaacSearchInput: document.querySelector("#arasaacSearchInput"),
+  arasaacSearchButton: document.querySelector("#arasaacSearchButton"),
+  arasaacResults: document.querySelector("#arasaacResults"),
+  confirmAddCard: document.querySelector("#confirmAddCard"),
 };
 
 function clone(value) {
@@ -140,7 +158,7 @@ function normalizeCategories(categories) {
       ...category,
       icon: normalizeCategoryIcon(category.icon, builtInCategory?.icon),
       cards: Array.isArray(category.cards)
-        ? category.cards.map(([label, icon, tone]) => [label, normalizePictogramId(label, icon), tone || "white"])
+        ? category.cards.map(([label, icon, tone, speech]) => [label, normalizePictogramId(label, icon), tone || "white", speech || ""])
         : [],
     };
   });
@@ -214,9 +232,9 @@ function renderHeader(category) {
 
 function renderCards(category) {
   const cards = category.cards.map((card, index) => {
-    const [label, icon, tone] = card;
+    const [label, icon, tone, speech] = card;
     return `
-      <button class="card" data-tone="${tone}" data-card-index="${index}" data-label="${escapeHtml(label)}" type="button" aria-label="Ajouter ${escapeHtml(label)}">
+      <button class="card" data-tone="${tone}" data-card-index="${index}" data-label="${escapeHtml(label)}" data-speech="${escapeHtml(speech || label)}" type="button" aria-label="Ajouter ${escapeHtml(label)}">
         <span class="edit-badge" data-delete-index="${index}" role="button" aria-label="Supprimer ${escapeHtml(label)}">×</span>
         <span class="card-icon-wrap">${pictogramMarkup(icon, label)}</span>
         <span class="card-label">${escapeHtml(label)}</span>
@@ -242,7 +260,7 @@ function renderCards(category) {
       if (!state.editing) {
         cardButton.classList.add("is-selected");
         window.setTimeout(() => cardButton.classList.remove("is-selected"), 420);
-        addToSentence(cardButton.dataset.label);
+        addToSentence(cardButton.dataset.label, cardButton.dataset.speech);
       }
     });
   });
@@ -265,22 +283,22 @@ function render() {
   updateSentence();
 }
 
-function addToSentence(label) {
+function addToSentence(label, speech = label) {
   if (state.locked) return showToast("Les commandes sont verrouillées");
-  state.sentence.push(label);
+  state.sentence.push({ label, speech: speech || label });
   updateSentence();
 }
 
 function updateSentence() {
   const hasWords = state.sentence.length > 0;
   els.sentenceBoard.classList.toggle("has-words", hasWords);
-  els.sentenceText.textContent = hasWords ? state.sentence.join("  ·  ") : "Touche des images pour former une phrase…";
+  els.sentenceText.textContent = hasWords ? state.sentence.map((entry) => entry.label).join("  ·  ") : "Touche des images pour former une phrase…";
 }
 
 async function speakSentence() {
   if (!state.sentence.length) return showToast("Choisis d’abord une image");
   stopAudio();
-  const text = state.sentence.join(" ");
+  const text = state.sentence.map((entry) => entry.speech).join(" ");
   setReadButtonLoading(true);
 
   try {
@@ -390,27 +408,122 @@ function deleteCard(index) {
 
 function addCard() {
   if (state.locked) return showToast("Les commandes sont verrouillées");
-  const label = window.prompt("Nom de la nouvelle carte :");
-  if (!label?.trim()) return;
-  addArasaacCard(label.trim());
+  openAddCardDialog();
 }
 
-async function addArasaacCard(label) {
-  showToast("Recherche du pictogramme ARASAAC…");
+function openAddCardDialog() {
+  if (state.locked) return showToast("Les commandes sont verrouillées");
+  const draft = state.addCardDraft;
+  draft.categoryId = activeCategory().id;
+  draft.label = "";
+  draft.speech = "";
+  draft.results = [];
+  draft.selectedPictogram = null;
+  draft.searching = false;
+  els.addCardCategory.innerHTML = "";
+  state.categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category.id;
+    option.textContent = category.label;
+    option.selected = category.id === draft.categoryId;
+    els.addCardCategory.append(option);
+  });
+  els.addCardLabel.value = "";
+  els.addCardSpeech.value = "";
+  els.arasaacSearchInput.value = "";
+  renderArasaacResults();
+  renderAddCardPreview();
+  els.addCardDialog.showModal();
+  window.setTimeout(() => els.addCardLabel.focus(), 0);
+}
+
+function closeAddCardDialog() {
+  if (els.addCardDialog.open) els.addCardDialog.close();
+}
+
+function renderAddCardPreview() {
+  const pictogram = state.addCardDraft.selectedPictogram;
+  if (!pictogram) {
+    els.addCardPreview.innerHTML = '<span class="preview-placeholder">Aperçu du pictogramme</span>';
+    els.confirmAddCard.disabled = true;
+    return;
+  }
+  els.addCardPreview.innerHTML = `${pictogramMarkup(pictogram._id, pictogramLabel(pictogram), "add-card-preview-image")}<span class="preview-caption">${escapeHtml(pictogramLabel(pictogram))}</span>`;
+  els.confirmAddCard.disabled = !els.addCardLabel.value.trim();
+}
+
+function pictogramLabel(pictogram) {
+  return pictogram?.keywords?.find((keyword) => keyword?.keyword)?.keyword || `Pictogramme ${pictogram?._id || "ARASAAC"}`;
+}
+
+function renderArasaacResults() {
+  const results = state.addCardDraft.results;
+  if (!results.length) {
+    els.arasaacResults.innerHTML = '<p class="search-empty">Les résultats ARASAAC apparaîtront ici.</p>';
+    return;
+  }
+  els.arasaacResults.innerHTML = results.map((pictogram) => {
+    const selected = state.addCardDraft.selectedPictogram?._id === pictogram._id;
+    const label = pictogramLabel(pictogram);
+    return `<button class="arasaac-result ${selected ? "is-selected" : ""}" type="button" role="option" aria-selected="${selected}" data-pictogram-id="${pictogram._id}">
+      ${pictogramMarkup(pictogram._id, label, "arasaac-result-image")}
+      <span>${escapeHtml(label)}</span>
+    </button>`;
+  }).join("");
+  els.arasaacResults.querySelectorAll("[data-pictogram-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.addCardDraft.selectedPictogram = results.find((pictogram) => String(pictogram._id) === button.dataset.pictogramId) || null;
+      renderArasaacResults();
+      renderAddCardPreview();
+    });
+  });
+}
+
+async function searchArasaac() {
+  if (state.locked) return showToast("Les commandes sont verrouillées");
+  const term = els.arasaacSearchInput.value.trim() || els.addCardLabel.value.trim();
+  if (!term) {
+    showToast("Écris d’abord le nom de la carte");
+    els.addCardLabel.focus();
+    return;
+  }
+  state.addCardDraft.searching = true;
+  els.arasaacSearchButton.disabled = true;
+  els.arasaacResults.innerHTML = '<p class="search-empty">Recherche des pictogrammes ARASAAC…</p>';
   try {
-    const response = await fetch(`https://api.arasaac.org/v1/pictograms/fr/search/${encodeURIComponent(label)}`);
+    const response = await fetch(`https://api.arasaac.org/v1/pictograms/fr/search/${encodeURIComponent(term)}`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Recherche ARASAAC impossible");
     const results = await response.json();
-    const pictogramId = results[0]?._id;
-    if (!pictogramId) throw new Error("Aucun pictogramme trouvé");
-    activeCategory().cards.push([label, pictogramId, "white"]);
-    saveCategories();
-    render();
-    showToast("Carte ARASAAC ajoutée");
+    state.addCardDraft.results = Array.isArray(results) ? results.slice(0, 12) : [];
+    state.addCardDraft.selectedPictogram = null;
+    renderArasaacResults();
+    if (!state.addCardDraft.results.length) showToast("Aucun pictogramme ARASAAC trouvé");
   } catch (error) {
     console.warn("ARASAAC search unavailable", error);
-    showToast("Pictogramme ARASAAC introuvable");
+    state.addCardDraft.results = [];
+    renderArasaacResults();
+    showToast("Recherche ARASAAC indisponible");
+  } finally {
+    state.addCardDraft.searching = false;
+    els.arasaacSearchButton.disabled = false;
   }
+}
+
+function confirmAddCard(event) {
+  event.preventDefault();
+  if (state.locked) return showToast("Les commandes sont verrouillées");
+  const label = els.addCardLabel.value.trim();
+  const pictogram = state.addCardDraft.selectedPictogram;
+  if (!label) return showToast("Le nom de la carte est obligatoire");
+  if (!pictogram) return showToast("Choisis un pictogramme ARASAAC");
+  const category = state.categories.find((candidate) => candidate.id === els.addCardCategory.value);
+  if (!category) return showToast("Choisis une catégorie");
+  category.cards.push([label, pictogram._id, "white", els.addCardSpeech.value.trim()]);
+  state.activeCategoryId = category.id;
+  saveCategories();
+  closeAddCardDialog();
+  render();
+  showToast("Carte ajoutée avec son pictogramme ARASAAC");
 }
 
 function addCategory() {
@@ -573,6 +686,29 @@ document.querySelector("#editCardsButton").addEventListener("click", () => { if 
 document.querySelector("#editShortcut").addEventListener("click", () => { if (!state.locked) { state.editing = !state.editing; render(); } });
 document.querySelector("#addCardButton").addEventListener("click", addCard);
 document.querySelector("#addCategoryButton").addEventListener("click", addCategory);
+document.querySelector("#addCardForm").addEventListener("submit", confirmAddCard);
+document.querySelector("#closeAddCardDialog").addEventListener("click", closeAddCardDialog);
+document.querySelector("#cancelAddCard").addEventListener("click", closeAddCardDialog);
+document.querySelector("#arasaacSearchButton").addEventListener("click", searchArasaac);
+document.querySelector("#arasaacSearchInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    searchArasaac();
+  }
+});
+document.querySelector("#addCardLabel").addEventListener("input", () => {
+  state.addCardDraft.label = els.addCardLabel.value;
+  renderAddCardPreview();
+});
+document.querySelector("#addCardSpeech").addEventListener("input", () => {
+  state.addCardDraft.speech = els.addCardSpeech.value;
+});
+document.querySelector("#addCardCategory").addEventListener("change", () => {
+  state.addCardDraft.categoryId = els.addCardCategory.value;
+});
+document.querySelector("#addCardDialog").addEventListener("click", (event) => {
+  if (event.target === els.addCardDialog) closeAddCardDialog();
+});
 document.querySelector("#healthShortcut").addEventListener("click", () => setActiveCategory("health"));
 document.querySelector("#timerShortcut").addEventListener("click", () => setActiveCategory("timer"));
 const lockButton = document.querySelector("#lockButton");

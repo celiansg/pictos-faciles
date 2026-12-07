@@ -31,6 +31,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && requestUrl.pathname === "/api/arasaac") {
+      await handleArasaac(requestUrl, res);
+      return;
+    }
+
     if (req.method === "GET" && requestUrl.pathname === "/api/health") {
       sendJson(res, 200, {
         ok: true,
@@ -107,6 +112,33 @@ async function handleSpeech(req, res) {
     "Content-Type": response.headers.get("content-type") || "audio/mpeg",
   });
   res.end(audio);
+}
+
+async function handleArasaac(requestUrl, res) {
+  const query = String(requestUrl.searchParams.get("q") || "").trim();
+  if (!query) {
+    sendJson(res, 400, { error: "La recherche ARASAAC est vide" });
+    return;
+  }
+  if (query.length > 100) {
+    sendJson(res, 413, { error: "La recherche ARASAAC est trop longue" });
+    return;
+  }
+
+  const response = await fetch(`https://api.arasaac.org/v1/pictograms/fr/search/${encodeURIComponent(query)}`, {
+    headers: { Accept: "application/json" },
+  });
+  const payload = await response.text();
+  if (!response.ok) {
+    console.error("ARASAAC search error", response.status, payload);
+    sendJson(res, 502, { error: "ARASAAC ne répond pas pour le moment" });
+    return;
+  }
+  res.writeHead(200, {
+    "Cache-Control": "public, max-age=300",
+    "Content-Type": "application/json; charset=utf-8",
+  });
+  res.end(payload);
 }
 
 async function serveStatic(pathname, res, headOnly) {

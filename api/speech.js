@@ -1,6 +1,6 @@
-// Sarah is a built-in female voice that remains available to API users on the
-// free plan. French is rendered through the multilingual model below.
-const DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
+// Cécile M is a calm, clear, French female voice from the user's ElevenLabs
+// voice library, suited to short AAC phrases.
+const DEFAULT_VOICE_ID = "DOqLhiOMs8JmafdomNTP";
 const DEFAULT_MODEL_ID = "eleven_multilingual_v2";
 
 module.exports = async function speechHandler(req, res) {

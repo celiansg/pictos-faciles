@@ -16,12 +16,18 @@ node local/server.js
 
 La voix par défaut est Sarah, une voix féminine intégrée. Le modèle multilingue la fait parler en français. Le serveur conserve la clé API hors du navigateur. Si ElevenLabs n’est pas configuré, le bouton Lire utilise temporairement la voix locale du navigateur.
 
+## Pictogrammes ARASAAC
+
+Les cartes utilisent les pictogrammes officiels ARASAAC depuis leur CDN public. Une nouvelle carte recherche automatiquement le premier pictogramme correspondant à son libellé dans l’API française ARASAAC.
+
+Attribution affichée dans l’application : « Pictogrammes : Sergio Palao · Origine : ARASAAC · Licence CC BY-NC-SA · Propriété du Gouvernement d’Aragon ».
+
 ## Déploiement Vercel
 
 Le fichier `api/speech.js` est une fonction Vercel qui garde la clé ElevenLabs côté serveur. Après avoir importé le dépôt, ajoute dans les variables d’environnement Vercel :
 
 - `ELEVENLABS_API_KEY`
-- `ELEVENLABS_VOICE_ID` — facultatif, `EXAVITQu4vr4xnSDxMaL` par défaut (voix féminine Sarah, compatible avec l’API)
+- `ELEVENLABS_VOICE_ID` — facultatif, `EXAVITQu4vr4xnSDxMaL` par défaut (voix féminine Sarah, compatible avec l'API)
 - `ELEVENLABS_MODEL_ID` — facultatif, `eleven_multilingual_v2` par défaut
 
-Ne publie jamais le fichier `.env` ni ta clé API dans le navigateur.
+Ne publie jamais le fichier `.env` ni ta clé API dans le dépôt ou dans le navigateur.

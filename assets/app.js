@@ -132,13 +132,22 @@ function loadCategories() {
 }
 
 function normalizeCategories(categories) {
-  return categories.map((category) => ({
-    ...category,
-    icon: Number.isInteger(Number(category.icon)) ? Number(category.icon) : 6944,
-    cards: Array.isArray(category.cards)
-      ? category.cards.map(([label, icon, tone]) => [label, normalizePictogramId(label, icon), tone || "white"])
-      : [],
-  }));
+  return categories.map((category) => {
+    const builtInCategory = DEFAULT_CATEGORIES.find((candidate) => candidate.id === category.id || candidate.label === category.label);
+    return {
+      ...category,
+      icon: normalizeCategoryIcon(category.icon, builtInCategory?.icon),
+      cards: Array.isArray(category.cards)
+        ? category.cards.map(([label, icon, tone]) => [label, normalizePictogramId(label, icon), tone || "white"])
+        : [],
+    };
+  });
+}
+
+function normalizeCategoryIcon(icon, fallbackIcon) {
+  const parsed = Number(icon);
+  if (Number.isInteger(parsed) && parsed > 0) return parsed;
+  return fallbackIcon || 6944;
 }
 
 function normalizePictogramId(label, icon) {

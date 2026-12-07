@@ -6,7 +6,7 @@ const { URL } = require("node:url");
 
 const ROOT = path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT || 4174);
-const DEFAULT_VOICE_ID = "DOqLhiOMs8JmafdomNTP";
+const DEFAULT_VOICE_ID = "EXAVITQu4vr4xnSDxMaL";
 const DEFAULT_MODEL_ID = "eleven_multilingual_v2";
 
 loadDotEnv(path.join(ROOT, ".env"));

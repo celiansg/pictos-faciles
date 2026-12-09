@@ -14,7 +14,7 @@ node local/server.js
 
 4. Ouvre [http://localhost:4174](http://localhost:4174).
 
-Le bouton Lire utilise la voix française du système de la tablette et attend son chargement avant de parler. Il ne bascule pas vers une voix anglaise. Si aucune voix française n’est installée, l’application affiche un message au lieu de prononcer la phrase avec un accent anglais. L’API ElevenLabs reste préparée pour une future voix française de bibliothèque avec une formule compatible.
+Le bouton Lire utilise une voix française féminine du système de la tablette et attend son chargement avant de parler. Il ne bascule pas vers une voix anglaise. Si aucune voix française féminine n’est installée, l’application affiche un message et conseille d’installer par exemple la voix Amélie. L’API ElevenLabs reste préparée pour une future voix française de bibliothèque avec une formule compatible.
 
 ## Pictogrammes ARASAAC
 

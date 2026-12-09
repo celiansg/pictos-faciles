@@ -2,19 +2,24 @@
 
 Version tablette d’une application de communication par pictogrammes.
 
-## Activer la voix ElevenLabs
+## Voix française sans limite
 
-1. Copie `.env.example` vers `.env`.
-2. Remplace `YOUR_ELEVENLABS_API_KEY` par ta clé ElevenLabs.
-3. Lance le serveur :
+La voix du bouton « Lire » utilise Piper TTS directement dans le navigateur, avec le modèle français féminin `fr_FR-siwis-medium`.
+
+- aucune clé API ;
+- aucune requête envoyée pour synthétiser la phrase ;
+- aucune limite de phrases ;
+- fonctionnement hors ligne après le premier téléchargement du modèle vocal (environ 63 Mo).
+
+Le navigateur doit simplement charger l’application une première fois avec Internet pour télécharger le modèle. Le serveur local reste disponible pour tester l’interface :
 
 ```bash
 node local/server.js
 ```
 
-4. Ouvre [http://localhost:4174](http://localhost:4174).
+Ouvre [http://localhost:4174](http://localhost:4174).
 
-Le bouton Lire utilise une voix française féminine du système de la tablette et attend son chargement avant de parler. Il ne bascule pas vers une voix anglaise. Si aucune voix française féminine n’est installée, l’application affiche un message et conseille d’installer par exemple la voix Amélie. L’API ElevenLabs reste préparée pour une future voix française de bibliothèque avec une formule compatible.
+Le modèle Piper est une voix open source française. Il est chargé depuis le catalogue Piper puis exécuté sur la tablette ; le texte de la phrase n’est pas envoyé à un service de synthèse.
 
 ## Pictogrammes ARASAAC
 
@@ -24,10 +29,4 @@ Attribution affichée dans l’application : « Pictogrammes : Sergio Palao · O
 
 ## Déploiement Vercel
 
-Le fichier `api/speech.js` est une fonction Vercel qui garde la clé ElevenLabs côté serveur. Après avoir importé le dépôt, ajoute dans les variables d’environnement Vercel :
-
-- `ELEVENLABS_API_KEY`
-- `ELEVENLABS_VOICE_ID` — facultatif, `EXAVITQu4vr4xnSDxMaL` par défaut (voix féminine intégrée Sarah)
-- `ELEVENLABS_MODEL_ID` — facultatif, `eleven_multilingual_v2` par défaut
-
-Ne publie jamais le fichier `.env` ni ta clé API dans le dépôt ou dans le navigateur.
+La voix Piper ne nécessite aucune variable d’environnement Vercel. Les anciens fichiers `api/speech.js` et `.env.example` sont conservés pour référence, mais le bouton Lire utilise désormais Piper local.

@@ -108,6 +108,8 @@ const state = {
   pain: Number(localStorage.getItem("pictos-pain") || 1),
   audio: null,
   audioUrl: null,
+  audioContext: null,
+  audioSource: null,
 };
 
 const els = {
@@ -295,23 +297,74 @@ function updateSentence() {
   els.sentenceText.textContent = hasWords ? state.sentence.map((entry) => entry.label).join("  ·  ") : "Touche des images pour former une phrase…";
 }
 
+const PIPER_MODEL_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx?download=true";
+const PIPER_CONFIG_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json?download=true";
+let piperEnginePromise = null;
+
 async function speakSentence() {
   if (!state.sentence.length) return showToast("Choisis d’abord une image");
   stopAudio();
   const text = state.sentence.map((entry) => entry.speech).join(" ");
   setReadButtonLoading(true);
 
-  // On a tablet, prefer a French system voice: unlike an English ElevenLabs
-  // voice reading French, it keeps the pronunciation and rhythm natural.
-  const frenchVoice = await waitForFrenchBrowserVoice();
-  if (frenchVoice) {
-    speakNativeSentence(text, frenchVoice);
-    showToast(`Voix française : ${frenchVoice.name}`);
+  try {
+    await speakWithPiper(text);
+    showToast("Voix française locale");
+  } catch (error) {
+    console.warn("Piper indisponible, recherche d’une voix française de secours.", error);
+    stopAudio();
+    const frenchVoice = await waitForFrenchBrowserVoice();
+    if (frenchVoice) {
+      speakNativeSentence(text, frenchVoice);
+      showToast(`Voix française : ${frenchVoice.name}`);
+    } else {
+      showToast("La voix française locale n’est pas encore prête");
+    }
+  } finally {
     setReadButtonLoading(false);
+  }
+}
+
+function getPiperEngine() {
+  if (!piperEnginePromise) {
+    if (!window.Piper) return Promise.reject(new Error("Piper n’est pas chargé"));
+    piperEnginePromise = window.Piper.createEngine(PIPER_MODEL_URL, PIPER_CONFIG_URL).catch((error) => {
+      piperEnginePromise = null;
+      throw error;
+    });
+  }
+  return piperEnginePromise;
+}
+
+async function speakWithPiper(text) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  const audioContext = AudioContextClass ? new AudioContextClass() : null;
+  if (audioContext) {
+    state.audioContext = audioContext;
+    await audioContext.resume();
+  }
+
+  const engine = await getPiperEngine();
+  const samples = await engine.speak(text, { lengthScale: 0.96 });
+
+  if (audioContext) {
+    const buffer = audioContext.createBuffer(1, samples.length, engine.sampleRate);
+    buffer.getChannelData(0).set(samples);
+    const source = audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioContext.destination);
+    source.addEventListener("ended", stopAudio, { once: true });
+    state.audioSource = source;
+    source.start();
     return;
   }
-  showToast("Installe une voix française féminine, par exemple Amélie");
-  setReadButtonLoading(false);
+
+  const audioUrl = URL.createObjectURL(window.Piper.toWav(samples, engine.sampleRate));
+  const audio = new Audio(audioUrl);
+  state.audio = audio;
+  state.audioUrl = audioUrl;
+  audio.addEventListener("ended", stopAudio, { once: true });
+  await audio.play();
 }
 
 function getFrenchBrowserVoice() {
@@ -359,6 +412,16 @@ function speakNativeSentence(text, voice = null) {
 
 function stopAudio() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (state.audioSource) {
+    try { state.audioSource.stop(); } catch {
+      // The source may already have ended.
+    }
+  }
+  state.audioSource = null;
+  if (state.audioContext) {
+    state.audioContext.close().catch(() => {});
+    state.audioContext = null;
+  }
   if (state.audio) {
     state.audio.pause();
     state.audio.currentTime = 0;

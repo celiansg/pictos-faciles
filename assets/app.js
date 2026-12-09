@@ -310,7 +310,7 @@ async function speakSentence() {
     setReadButtonLoading(false);
     return;
   }
-  showToast("Aucune voix française installée sur la tablette");
+  showToast("Installe une voix française féminine, par exemple Amélie");
   setReadButtonLoading(false);
 }
 
@@ -318,10 +318,13 @@ function getFrenchBrowserVoice() {
   if (!("speechSynthesis" in window)) return null;
   const frenchVoices = window.speechSynthesis
     .getVoices()
-    .filter((voice) => /^fr(?:-|_)/i.test(voice.lang));
+    .filter((voice) => /^fr[-_]fr$/i.test(voice.lang));
   if (!frenchVoices.length) return null;
 
-  return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|femme|female/i.test(voice.name)) || frenchVoices[0];
+  // Do not trust a generic first voice: some browsers expose an English voice
+  // with an incorrect language label. Amélie is the usual French female voice
+  // on iPad; the other names cover common French voice packs.
+  return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|virginie|julie|claire|femme|female/i.test(voice.name)) || null;
 }
 
 function waitForFrenchBrowserVoice() {
@@ -348,7 +351,7 @@ function speakNativeSentence(text, voice = null) {
   if (!("speechSynthesis" in window)) return showToast("Aucune lecture vocale n’est disponible ici");
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "fr-FR";
+  utterance.lang = voice?.lang || "fr-FR";
   if (voice) utterance.voice = voice;
   utterance.rate = 0.85;
   window.speechSynthesis.speak(utterance);

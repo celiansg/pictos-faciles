@@ -1,9 +1,9 @@
-const CACHE_NAME = "pictos-faciles-shell-v2";
+const CACHE_NAME = "pictos-faciles-shell-v3";
 const SHELL_URLS = [
   "./",
   "./index.html",
-  "./assets/style.css?v=accessibility-1",
-  "./assets/app.js?v=accessibility-1",
+  "./assets/style.css?v=accessibility-2",
+  "./assets/app.js?v=accessibility-2",
   "./assets/piper-browser.js?v=piper-fr-1",
   "./manifest.webmanifest",
 ];

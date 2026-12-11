@@ -10,7 +10,7 @@
     />
     <title>Pictos Faciles</title>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./assets/style.css?v=accessibility-1" />
+    <link rel="stylesheet" href="./assets/style.css?v=accessibility-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -34,6 +34,10 @@
             <span class="control-icon" aria-hidden="true">🔊</span>
             <span>Lire</span>
           </button>
+          <button class="control-button repeat-button" id="repeatButton" type="button" disabled>
+            <span class="control-icon" aria-hidden="true">⟳</span>
+            <span>Répéter</span>
+          </button>
           <button class="control-button undo-button" id="undoButton" type="button">
             <span class="control-icon" aria-hidden="true">↩</span>
             <span>Retour</span>
@@ -41,6 +45,9 @@
           <button class="control-button clear-button" id="clearButton" type="button">
             <span class="control-icon" aria-hidden="true">⌫</span>
             <span>Vider</span>
+          </button>
+          <button class="utility-button emergency-button" id="emergencyButton" type="button">
+            <span aria-hidden="true">🆘</span> Urgence
           </button>
           <button class="utility-button health-shortcut" id="healthShortcut" type="button">
             <span aria-hidden="true">📘</span> SantéBD
@@ -53,6 +60,7 @@
       </section>
 
       <nav class="quick-actions" id="quickActions" aria-label="Expressions rapides"></nav>
+      <nav class="core-actions" id="coreActions" aria-label="Messages essentiels"></nav>
       <section class="favorite-strip" id="favoriteStrip" aria-label="Mes favoris" hidden></section>
 
       <main class="main-content">
@@ -121,6 +129,29 @@
       </form>
     </dialog>
 
+    <dialog class="emergency-dialog" id="emergencyDialog" aria-labelledby="emergencyDialogTitle">
+      <div class="emergency-panel">
+        <div class="dialog-header">
+          <div>
+            <p class="dialog-kicker">Communication immédiate</p>
+            <h2 id="emergencyDialogTitle">🆘 J’ai besoin d’aide</h2>
+          </div>
+          <button class="dialog-close" id="closeEmergencyDialog" type="button" aria-label="Fermer">×</button>
+        </div>
+        <p class="emergency-intro">Choisis un message. La personne peut aussi montrer l’écran à quelqu’un.</p>
+        <div class="emergency-grid" id="emergencyGrid">
+          <button class="emergency-message" type="button" data-emergency-text="Je ne peux pas parler.">Je ne peux pas parler</button>
+          <button class="emergency-message" type="button" data-emergency-text="Parlez-moi lentement, s’il vous plaît.">Parlez-moi lentement</button>
+          <button class="emergency-message" type="button" data-emergency-text="Attendez ma réponse, s’il vous plaît.">Attendez ma réponse</button>
+          <button class="emergency-message" type="button" data-emergency-text="J’ai besoin d’une pause.">J’ai besoin d’une pause</button>
+          <button class="emergency-message" type="button" data-emergency-text="J’ai mal et j’ai besoin d’aide.">J’ai mal</button>
+          <button class="emergency-message" type="button" data-emergency-text="Je veux rejoindre mon accompagnant.">Je veux mon accompagnant</button>
+          <button class="emergency-message" type="button" data-emergency-text="Je veux quitter cet endroit.">Je veux partir</button>
+          <button class="emergency-message emergency-stop" type="button" data-emergency-text="Stop. Ne me touchez pas.">Stop. Ne me touchez pas</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsDialogTitle">
       <form class="settings-form" id="settingsForm">
         <div class="dialog-header">
@@ -156,6 +187,17 @@
           <p class="settings-help">L’installation permet d’ouvrir Pictos Faciles en plein écran et de continuer à l’utiliser sans réseau après le premier chargement.</p>
         </section>
 
+        <section class="settings-section" aria-labelledby="comfortSettingsTitle">
+          <h3 id="comfortSettingsTitle">🌿 Confort et accompagnement</h3>
+          <button class="secondary-action" id="calmModeButton" type="button">🌿 Mode calme : désactivé</button>
+          <p class="settings-help">Le mode calme réduit les éléments secondaires et les animations. Il ne masque jamais les messages essentiels.</p>
+          <div class="partner-guide">
+            <strong>Pour accompagner :</strong>
+            <span>Parle directement à la personne, montre les pictogrammes en parlant et laisse-lui le temps de répondre.</span>
+            <span>Respecte toujours « Non », « Stop » et « Pause ».</span>
+          </div>
+        </section>
+
         <div class="dialog-actions">
           <button class="primary-action" id="closeSettingsAction" type="button">Terminé</button>
         </div>
@@ -175,6 +217,6 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js"></script>
     <script src="./assets/piper-browser.js?v=piper-fr-1"></script>
-    <script src="./assets/app.js?v=accessibility-1" defer></script>
+    <script src="./assets/app.js?v=accessibility-2" defer></script>
   </body>
 </html>

@@ -13,6 +13,17 @@ const QUICK_ACTIONS = [
   { label: "Fatigué", icon: 35537, tone: "sky" },
 ];
 
+const CORE_ACTIONS = [
+  { label: "Non", speech: "Non", icon: 5526, tone: "blush" },
+  { label: "Stop", speech: "Stop", icon: 8289, tone: "blush", stopsAudio: true },
+  { label: "Aide-moi", speech: "Aide-moi", icon: 7171, tone: "lavender" },
+  { label: "Pause", speech: "J’ai besoin d’une pause", icon: 27339, tone: "mint" },
+  { label: "Encore", speech: "Encore", icon: 32753, tone: "sky" },
+  { label: "C’est fini", speech: "C’est fini", icon: 8081, tone: "mint" },
+  { label: "J’ai mal", speech: "J’ai mal", icon: 2367, tone: "blush" },
+  { label: "Je ne comprends pas", speech: "Je ne comprends pas", icon: 36719, tone: "sky" },
+];
+
 const DEFAULT_CATEGORIES = [
   {
     id: "social",
@@ -123,6 +134,7 @@ const state = {
 const els = {
   categoryNav: document.querySelector("#categoryNav"),
   quickActions: document.querySelector("#quickActions"),
+  coreActions: document.querySelector("#coreActions"),
   categoryTitle: document.querySelector("#categoryTitle"),
   categoryHeadingIcon: document.querySelector("#categoryHeadingIcon"),
   categoryDot: document.querySelector("#categoryDot"),
@@ -133,6 +145,7 @@ const els = {
   sentenceBoard: document.querySelector("#sentenceBoard"),
   sentenceText: document.querySelector("#sentenceText"),
   readButton: document.querySelector("#readButton"),
+  repeatButton: document.querySelector("#repeatButton"),
   toast: document.querySelector("#toast"),
   editCardsButton: document.querySelector("#editCardsButton"),
   addCardButton: document.querySelector("#addCardButton"),
@@ -147,6 +160,8 @@ const els = {
   arasaacSearchButton: document.querySelector("#arasaacSearchButton"),
   arasaacResults: document.querySelector("#arasaacResults"),
   confirmAddCard: document.querySelector("#confirmAddCard"),
+  emergencyButton: document.querySelector("#emergencyButton"),
+  emergencyDialog: document.querySelector("#emergencyDialog"),
   settingsDialog: document.querySelector("#settingsDialog"),
   settingsForm: document.querySelector("#settingsForm"),
   speechRate: document.querySelector("#speechRate"),
@@ -156,6 +171,7 @@ const els = {
   importBoardButton: document.querySelector("#importBoardButton"),
   importBoardInput: document.querySelector("#importBoardInput"),
   installAppButton: document.querySelector("#installAppButton"),
+  calmModeButton: document.querySelector("#calmModeButton"),
 };
 
 function clone(value) {
@@ -174,9 +190,12 @@ function loadStoredList(key) {
 function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem("pictos-settings"));
-    return { speechRate: clamp(Number(saved?.speechRate) || 1, 0.7, 1.3) };
+    return {
+      speechRate: clamp(Number(saved?.speechRate) || 1, 0.7, 1.3),
+      calmMode: Boolean(saved?.calmMode),
+    };
   } catch {
-    return { speechRate: 1 };
+    return { speechRate: 1, calmMode: false };
   }
 }
 
@@ -264,7 +283,25 @@ function renderQuickActions() {
     </button>
   `).join("");
   els.quickActions.querySelectorAll(".quick-action").forEach((button) => {
-    button.addEventListener("click", () => addToSentence(button.dataset.label));
+    button.addEventListener("click", () => {
+      if (button.dataset.label === "Stop") stopAudio();
+      addToSentence(button.dataset.label);
+    });
+  });
+}
+
+function renderCoreActions() {
+  els.coreActions.innerHTML = CORE_ACTIONS.map((item) => `
+    <button class="core-action" data-tone="${item.tone}" data-label="${escapeHtml(item.label)}" data-speech="${escapeHtml(item.speech)}" data-stops-audio="${Boolean(item.stopsAudio)}" type="button" aria-label="Ajouter ${escapeHtml(item.label)}">
+      <span class="core-action-icon">${pictogramMarkup(item.icon, item.label, "core-action-picto")}</span>
+      <span>${escapeHtml(item.label)}</span>
+    </button>
+  `).join("");
+  els.coreActions.querySelectorAll(".core-action").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.dataset.stopsAudio === "true") stopAudio();
+      addToSentence(button.dataset.label, button.dataset.speech);
+    });
   });
 }
 
@@ -332,6 +369,10 @@ function renderCards(category) {
       <button class="card" draggable="${state.editing}" data-tone="${tone}" data-card-index="${index}" data-label="${escapeHtml(label)}" data-speech="${escapeHtml(speech || label)}" type="button" aria-label="Ajouter ${escapeHtml(label)}">
         <span class="edit-badge" data-delete-index="${index}" role="button" aria-label="Supprimer ${escapeHtml(label)}">×</span>
         <span class="favorite-badge ${favorite ? "is-favorite" : ""}" data-favorite-index="${index}" role="button" tabindex="0" aria-label="${favorite ? "Retirer des favoris" : "Ajouter aux favoris"}">${favorite ? "★" : "☆"}</span>
+        <span class="reorder-controls" aria-label="Réorganiser ${escapeHtml(label)}">
+          <span class="reorder-button" data-move-index="${index}" data-move-delta="-1" role="button" tabindex="0" aria-label="Déplacer ${escapeHtml(label)} vers le haut">↑</span>
+          <span class="reorder-button" data-move-index="${index}" data-move-delta="1" role="button" tabindex="0" aria-label="Déplacer ${escapeHtml(label)} vers le bas">↓</span>
+        </span>
         <span class="card-icon-wrap">${pictogramMarkup(icon, label)}</span>
         <span class="card-label">${escapeHtml(label)}</span>
       </button>
@@ -349,6 +390,7 @@ function renderCards(category) {
     cardButton.addEventListener("click", (event) => {
       const deleteIndex = event.target.closest("[data-delete-index]");
       const favoriteIndex = event.target.closest("[data-favorite-index]");
+      const moveControl = event.target.closest("[data-move-index]");
       if (state.editing && deleteIndex) {
         event.preventDefault();
         deleteCard(Number(deleteIndex.dataset.deleteIndex));
@@ -357,6 +399,11 @@ function renderCards(category) {
       if (state.editing && favoriteIndex) {
         event.preventDefault();
         toggleFavorite(category, Number(favoriteIndex.dataset.favoriteIndex));
+        return;
+      }
+      if (state.editing && moveControl) {
+        event.preventDefault();
+        moveCard(category, Number(moveControl.dataset.moveIndex), Number(moveControl.dataset.moveDelta));
         return;
       }
       if (!state.editing) {
@@ -398,6 +445,7 @@ function renderToolPanel(category) {
 function render() {
   const category = activeCategory();
   renderQuickActions();
+  renderCoreActions();
   renderFavoriteStrip();
   renderCategoryNav();
   renderHeader(category);
@@ -439,10 +487,50 @@ function reorderCard(category, fromIndex, toIndex) {
   showToast("Ordre des cartes enregistré");
 }
 
+function moveCard(category, index, delta) {
+  const targetIndex = index + delta;
+  if (!Number.isInteger(index) || !Number.isInteger(delta) || targetIndex < 0 || targetIndex >= category.cards.length) return;
+  [category.cards[index], category.cards[targetIndex]] = [category.cards[targetIndex], category.cards[index]];
+  saveCategories();
+  render();
+  showToast("Ordre des cartes enregistré");
+}
+
 function updateSentence() {
   const hasWords = state.sentence.length > 0;
   els.sentenceBoard.classList.toggle("has-words", hasWords);
-  els.sentenceText.textContent = hasWords ? state.sentence.map((entry) => entry.label).join("  ·  ") : "Touche des images pour former une phrase…";
+  els.repeatButton.disabled = !hasWords;
+  if (!hasWords) {
+    els.sentenceText.textContent = "Touche des images pour former une phrase…";
+    return;
+  }
+  els.sentenceText.innerHTML = state.sentence.map((entry, index) => `
+    <button class="sentence-chip" type="button" data-sentence-index="${index}" aria-label="Supprimer ${escapeHtml(entry.label)} de la phrase">
+      ${escapeHtml(entry.label)} <span aria-hidden="true">×</span>
+    </button>
+  `).join("");
+  els.sentenceText.querySelectorAll("[data-sentence-index]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.sentence.splice(Number(button.dataset.sentenceIndex), 1);
+      updateSentence();
+    });
+  });
+}
+
+function openEmergency() {
+  stopAudio();
+  if (!els.emergencyDialog.open) els.emergencyDialog.showModal();
+}
+
+function closeEmergency() {
+  if (els.emergencyDialog.open) els.emergencyDialog.close();
+}
+
+async function speakEmergencyText(text) {
+  state.sentence = [{ label: text, speech: text }];
+  updateSentence();
+  closeEmergency();
+  await speakText(text);
 }
 
 const PIPER_MODEL_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx?download=true";
@@ -791,6 +879,20 @@ function updateSpeechRateUI() {
   els.speechRateOutput.textContent = `${rate.toFixed(2).replace(".", ",")}×`;
 }
 
+function applyComfortMode() {
+  document.body.classList.toggle("calm-mode", state.settings.calmMode);
+  if (!els.calmModeButton) return;
+  els.calmModeButton.textContent = state.settings.calmMode ? "🌿 Mode calme : activé" : "🌿 Mode calme : désactivé";
+  els.calmModeButton.setAttribute("aria-pressed", String(state.settings.calmMode));
+}
+
+function toggleCalmMode() {
+  state.settings.calmMode = !state.settings.calmMode;
+  persistPersonalization();
+  applyComfortMode();
+  showToast(state.settings.calmMode ? "Mode calme activé" : "Mode calme désactivé");
+}
+
 function openSettings() {
   updateSpeechRateUI();
   els.settingsDialog.showModal();
@@ -838,11 +940,15 @@ function importBoardFile(file) {
       state.pain = clamp(Number(snapshot.pain) || 1, 0, 10);
       state.favorites = Array.isArray(snapshot.favorites) ? snapshot.favorites.filter((value) => typeof value === "string") : [];
       state.recents = Array.isArray(snapshot.recents) ? snapshot.recents.filter((value) => typeof value === "string") : [];
-      state.settings = { speechRate: clamp(Number(snapshot.settings?.speechRate) || 1, 0.7, 1.3) };
+      state.settings = {
+        speechRate: clamp(Number(snapshot.settings?.speechRate) || 1, 0.7, 1.3),
+        calmMode: Boolean(snapshot.settings?.calmMode),
+      };
       saveCategories();
       persistPersonalization();
       render();
       updateSpeechRateUI();
+      applyComfortMode();
       showToast("Planche importée");
     } catch (error) {
       console.warn("Import de planche impossible", error);
@@ -994,6 +1100,7 @@ function escapeHtml(value) {
 }
 
 document.querySelector("#readButton").addEventListener("click", speakSentence);
+els.repeatButton.addEventListener("click", speakSentence);
 document.querySelector("#undoButton").addEventListener("click", () => { state.sentence.pop(); updateSentence(); });
 document.querySelector("#clearButton").addEventListener("click", () => { state.sentence = []; updateSentence(); });
 document.querySelector("#saveButton").addEventListener("click", saveApp);
@@ -1045,6 +1152,16 @@ document.querySelector("#importBoardInput").addEventListener("change", (event) =
   event.target.value = "";
 });
 document.querySelector("#installAppButton").addEventListener("click", installApp);
+els.emergencyButton.addEventListener("click", openEmergency);
+document.querySelector("#closeEmergencyDialog").addEventListener("click", closeEmergency);
+document.querySelector("#emergencyGrid").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-emergency-text]");
+  if (button) speakEmergencyText(button.dataset.emergencyText);
+});
+els.emergencyDialog.addEventListener("click", (event) => {
+  if (event.target === els.emergencyDialog) closeEmergency();
+});
+els.calmModeButton.addEventListener("click", toggleCalmMode);
 const lockButton = document.querySelector("#lockButton");
 lockButton.addEventListener("click", () => {
   if (state.suppressNextLockClick) {
@@ -1075,4 +1192,5 @@ window.addEventListener("appinstalled", () => {
 
 syncLockButton();
 updateSpeechRateUI();
+applyComfortMode();
 render();

@@ -1,1 +1,11 @@
-sed: manifest.webmanifest: No such file or directory
+{
+  "name": "Pictos Faciles",
+  "short_name": "Pictos",
+  "description": "Une planche de communication par pictogrammes pour tablette.",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0e162a"
+}

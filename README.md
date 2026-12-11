@@ -23,9 +23,14 @@ Le modèle Piper est une voix open source française. Il est chargé depuis le c
 
 ## Utilisation quotidienne
 
+- les messages essentiels (« Non », « Stop », « Aide-moi », « Pause »…) restent toujours accessibles, même quand les raccourcis secondaires sont masqués ;
+- le bouton « Urgence » propose des phrases immédiatement montrables et les lit avec la voix française ;
+- chaque mot de la phrase peut être retiré directement en touchant sa pastille ; « Répéter » relit la dernière phrase ;
 - le cadenas masque les commandes de configuration ; un appui maintenu 3 secondes permet de déverrouiller la planche ;
 - les cartes peuvent être déplacées et ajoutées aux favoris en mode « Modifier les cartes » ;
+- des flèches permettent aussi de réordonner les cartes sans avoir besoin de glisser-déposer ;
 - les cartes utilisées récemment et les favoris apparaissent au-dessus des catégories ;
+- le « Mode calme » masque les éléments secondaires et désactive les animations sans retirer les messages essentiels ;
 - les réglages permettent de ralentir ou d’accélérer la voix ;
 - une planche complète peut être exportée puis importée sur une autre tablette ;
 - l’application peut être installée comme application hors connexion grâce au mode PWA.

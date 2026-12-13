@@ -10,6 +10,7 @@ La voix du bouton « Lire » utilise Piper TTS directement dans le navigateur, a
 - aucune requête envoyée pour synthétiser la phrase ;
 - aucune limite de phrases ;
 - fonctionnement hors ligne après le premier téléchargement du modèle vocal (environ 63 Mo).
+- si le modèle met trop longtemps à se charger, l’application bascule automatiquement vers une voix française disponible dans la tablette au lieu de rester bloquée.
 
 Le navigateur doit simplement charger l’application une première fois avec Internet pour télécharger le modèle. Le serveur local reste disponible pour tester l’interface :
 

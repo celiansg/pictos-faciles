@@ -129,6 +129,7 @@ const state = {
   audioUrl: null,
   audioContext: null,
   audioSource: null,
+  speechRequestId: 0,
 };
 
 const els = {
@@ -535,6 +536,7 @@ async function speakEmergencyText(text) {
 
 const PIPER_MODEL_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx?download=true";
 const PIPER_CONFIG_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json?download=true";
+const PIPER_TIMEOUT_MS = 12000;
 let piperEnginePromise = null;
 let deferredInstallPrompt = null;
 
@@ -546,24 +548,34 @@ async function speakSentence() {
 
 async function speakText(text) {
   stopAudio();
+  const requestId = state.speechRequestId;
   setReadButtonLoading(true);
 
   try {
-    await speakWithPiper(text);
+    await withTimeout(speakWithPiper(text, requestId), PIPER_TIMEOUT_MS);
     showToast("Voix française locale");
   } catch (error) {
+    if (requestId !== state.speechRequestId) return;
     console.warn("Piper indisponible, recherche d’une voix française de secours.", error);
     stopAudio();
     const frenchVoice = await waitForFrenchBrowserVoice();
     if (frenchVoice) {
       speakNativeSentence(text, frenchVoice);
-      showToast(`Voix française : ${frenchVoice.name}`);
+      showToast(`Voix française de secours : ${frenchVoice.name}`);
     } else {
-      showToast("La voix française locale n’est pas encore prête");
+      showToast("Aucune voix française disponible sur cette tablette");
     }
   } finally {
     setReadButtonLoading(false);
   }
+}
+
+function withTimeout(promise, milliseconds) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => reject(new Error("Le chargement de Piper a dépassé le délai prévu")), milliseconds);
+  });
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
 }
 
 function getPiperEngine() {
@@ -577,7 +589,7 @@ function getPiperEngine() {
   return piperEnginePromise;
 }
 
-async function speakWithPiper(text) {
+async function speakWithPiper(text, requestId) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   const audioContext = AudioContextClass ? new AudioContextClass() : null;
   if (audioContext) {
@@ -586,7 +598,9 @@ async function speakWithPiper(text) {
   }
 
   const engine = await getPiperEngine();
+  ensureSpeechRequest(requestId, audioContext);
   const samples = await engine.speak(text, { lengthScale: 1 / state.settings.speechRate });
+  ensureSpeechRequest(requestId, audioContext);
 
   if (audioContext) {
     const buffer = audioContext.createBuffer(1, samples.length, engine.sampleRate);
@@ -608,17 +622,22 @@ async function speakWithPiper(text) {
   await audio.play();
 }
 
+function ensureSpeechRequest(requestId, audioContext) {
+  if (requestId === state.speechRequestId) return;
+  if (audioContext) audioContext.close().catch(() => {});
+  throw new Error("Lecture vocale annulée");
+}
+
 function getFrenchBrowserVoice() {
   if (!("speechSynthesis" in window)) return null;
   const frenchVoices = window.speechSynthesis
     .getVoices()
-    .filter((voice) => /^fr[-_]fr$/i.test(voice.lang));
+    .filter((voice) => /^fr(?:[-_]|$)/i.test(voice.lang));
   if (!frenchVoices.length) return null;
 
-  // Do not trust a generic first voice: some browsers expose an English voice
-  // with an incorrect language label. Amélie is the usual French female voice
-  // on iPad; the other names cover common French voice packs.
-  return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|virginie|julie|claire|femme|female/i.test(voice.name)) || null;
+  // Prefer known French female voices, then stay strictly within the French
+  // language pack instead of accidentally selecting an English system voice.
+  return frenchVoices.find((voice) => /am[ée]lie|audrey|marie|sophie|virginie|julie|claire|femme|female/i.test(voice.name)) || frenchVoices[0];
 }
 
 function waitForFrenchBrowserVoice() {
@@ -652,6 +671,7 @@ function speakNativeSentence(text, voice = null) {
 }
 
 function stopAudio() {
+  state.speechRequestId += 1;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (state.audioSource) {
     try { state.audioSource.stop(); } catch {
@@ -670,6 +690,7 @@ function stopAudio() {
   if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
   state.audio = null;
   state.audioUrl = null;
+  if (els.readButton) setReadButtonLoading(false);
 }
 
 function setReadButtonLoading(isLoading) {

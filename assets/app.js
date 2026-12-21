@@ -501,7 +501,7 @@ async function speakEmergencyText(text) {
 
 const PIPER_MODEL_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx?download=true";
 const PIPER_CONFIG_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json?download=true";
-const PIPER_TIMEOUT_MS = 12000;
+const PIPER_TIMEOUT_MS = 45000;
 let piperEnginePromise = null;
 let deferredInstallPrompt = null;
 
@@ -517,6 +517,25 @@ async function speakText(text) {
   setReadButtonLoading(true);
 
   try {
+    // Use the tablet's French voice first: it starts immediately and avoids
+    // making the person wait for the local Piper model to download.
+    const frenchVoice = getFrenchBrowserVoice();
+    if (frenchVoice) {
+      speakNativeSentence(text, frenchVoice);
+      showToast(`Voix française : ${frenchVoice.name}`);
+      return;
+    }
+
+    const delayedFrenchVoice = await waitForFrenchBrowserVoice();
+    if (requestId !== state.speechRequestId) return;
+    if (delayedFrenchVoice) {
+      speakNativeSentence(text, delayedFrenchVoice);
+      showToast(`Voix française : ${delayedFrenchVoice.name}`);
+      return;
+    }
+
+    // Piper stays as a local, unlimited fallback when no French system voice
+    // is installed on the tablet.
     await withTimeout(speakWithPiper(text, requestId), PIPER_TIMEOUT_MS);
     showToast("Voix française locale");
   } catch (error) {

@@ -1,27 +1,12 @@
-const QUICK_ACTIONS = [
-  { label: "Oui", icon: 5584, tone: "mint" },
-  { label: "Non", icon: 5526, tone: "blush" },
-  { label: "Je veux", icon: 5441, tone: "mint" },
-  { label: "Je ne veux pas", icon: 5525, tone: "blush" },
-  { label: "Aide-moi", icon: 7171, tone: "lavender" },
-  { label: "Stop", icon: 8289, tone: "blush" },
-  { label: "Encore", icon: 32753, tone: "sky" },
-  { label: "Toilettes", icon: 5921, tone: "peach" },
-  { label: "J’ai mal", icon: 2367, tone: "blush" },
-  { label: "Pause", icon: 27339, tone: "mint" },
-  { label: "Trop de bruit", icon: 7157, tone: "blush" },
-  { label: "Fatigué", icon: 35537, tone: "sky" },
-];
-
 const CORE_ACTIONS = [
+  { label: "Oui", speech: "Oui", icon: 5584, tone: "mint" },
   { label: "Non", speech: "Non", icon: 5526, tone: "blush" },
+  { label: "Je veux", speech: "Je veux", icon: 5441, tone: "mint" },
+  { label: "Je ne veux pas", speech: "Je ne veux pas", icon: 5525, tone: "blush" },
   { label: "Stop", speech: "Stop", icon: 8289, tone: "blush", stopsAudio: true },
   { label: "Aide-moi", speech: "Aide-moi", icon: 7171, tone: "lavender" },
-  { label: "Pause", speech: "J’ai besoin d’une pause", icon: 27339, tone: "mint" },
   { label: "Encore", speech: "Encore", icon: 32753, tone: "sky" },
-  { label: "C’est fini", speech: "C’est fini", icon: 8081, tone: "mint" },
-  { label: "J’ai mal", speech: "J’ai mal", icon: 2367, tone: "blush" },
-  { label: "Je ne comprends pas", speech: "Je ne comprends pas", icon: 36719, tone: "sky" },
+  { label: "Toilettes", speech: "Toilettes", icon: 5921, tone: "peach" },
 ];
 
 const DEFAULT_CATEGORIES = [
@@ -108,9 +93,6 @@ const state = {
   activeCategoryId: localStorage.getItem("pictos-active-category") || "social",
   sentence: [],
   editing: false,
-  locked: localStorage.getItem("pictos-locked") === "true",
-  lockHoldTimer: null,
-  suppressNextLockClick: false,
   addCardDraft: {
     categoryId: "",
     label: "",
@@ -134,7 +116,6 @@ const state = {
 
 const els = {
   categoryNav: document.querySelector("#categoryNav"),
-  quickActions: document.querySelector("#quickActions"),
   coreActions: document.querySelector("#coreActions"),
   categoryTitle: document.querySelector("#categoryTitle"),
   categoryHeadingIcon: document.querySelector("#categoryHeadingIcon"),
@@ -274,21 +255,6 @@ function setActiveCategory(id) {
   state.activeCategoryId = id;
   localStorage.setItem("pictos-active-category", id);
   render();
-}
-
-function renderQuickActions() {
-  els.quickActions.innerHTML = QUICK_ACTIONS.map((item) => `
-    <button class="quick-action" data-tone="${item.tone}" data-label="${item.label}" type="button" aria-label="Ajouter ${item.label}">
-      <span class="quick-action-icon">${pictogramMarkup(item.icon, item.label, "quick-action-picto")}</span>
-      <span>${item.label}</span>
-    </button>
-  `).join("");
-  els.quickActions.querySelectorAll(".quick-action").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (button.dataset.label === "Stop") stopAudio();
-      addToSentence(button.dataset.label);
-    });
-  });
 }
 
 function renderCoreActions() {
@@ -445,7 +411,6 @@ function renderToolPanel(category) {
 
 function render() {
   const category = activeCategory();
-  renderQuickActions();
   renderCoreActions();
   renderFavoriteStrip();
   renderCategoryNav();
@@ -700,46 +665,6 @@ function setReadButtonLoading(isLoading) {
   els.readButton.querySelector("span:last-child").textContent = isLoading ? "Préparation…" : "Lire";
 }
 
-function syncLockButton() {
-  const button = document.querySelector("#lockButton");
-  if (!button) return;
-  button.textContent = state.locked ? "🔒" : "🔓";
-  button.setAttribute("aria-pressed", String(state.locked));
-  button.setAttribute("aria-label", state.locked ? "Déverrouiller : maintenir le cadenas 3 secondes" : "Verrouiller les commandes");
-  button.title = state.locked ? "Maintenir 3 secondes pour déverrouiller" : "Verrouiller les commandes";
-  button.classList.toggle("is-locked", state.locked);
-  document.body.classList.toggle("locked-mode", state.locked);
-}
-
-function setLockState(locked) {
-  cancelUnlockHold();
-  state.locked = locked;
-  localStorage.setItem("pictos-locked", String(locked));
-  if (locked) state.editing = false;
-  syncLockButton();
-  render();
-}
-
-function cancelUnlockHold() {
-  if (state.lockHoldTimer) window.clearTimeout(state.lockHoldTimer);
-  state.lockHoldTimer = null;
-  document.querySelector("#lockButton")?.classList.remove("is-holding");
-}
-
-function beginUnlockHold(event) {
-  if (!state.locked) return;
-  if (event.type === "keydown" && event.repeat) return;
-  event.preventDefault();
-  cancelUnlockHold();
-  event.currentTarget.classList.add("is-holding");
-  showToast("Maintiens le cadenas 3 secondes pour déverrouiller");
-  state.lockHoldTimer = window.setTimeout(() => {
-    state.suppressNextLockClick = true;
-    setLockState(false);
-    showToast("Commandes déverrouillées");
-  }, 3000);
-}
-
 function deleteCard(index) {
   const category = activeCategory();
   const deleted = category.cards.splice(index, 1);
@@ -749,12 +674,10 @@ function deleteCard(index) {
 }
 
 function addCard() {
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   openAddCardDialog();
 }
 
 function openAddCardDialog() {
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   const draft = state.addCardDraft;
   draft.categoryId = activeCategory().id;
   draft.label = "";
@@ -822,7 +745,6 @@ function renderArasaacResults() {
 }
 
 async function searchArasaac() {
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   const term = els.arasaacSearchInput.value.trim() || els.addCardLabel.value.trim();
   if (!term) {
     showToast("Écris d’abord le nom de la carte");
@@ -855,7 +777,6 @@ async function searchArasaac() {
 
 function confirmAddCard(event) {
   event.preventDefault();
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   const label = els.addCardLabel.value.trim();
   const pictogram = state.addCardDraft.selectedPictogram;
   if (!label) return showToast("Le nom de la carte est obligatoire");
@@ -871,7 +792,6 @@ function confirmAddCard(event) {
 }
 
 function addCategory() {
-  if (state.locked) return showToast("Les commandes sont verrouillées");
   const label = window.prompt("Nom de la nouvelle catégorie :");
   if (!label?.trim()) return;
   const id = `custom-${Date.now()}`;
@@ -1030,15 +950,19 @@ function renderHealthPanel() {
   const pain = state.pain;
   const face = pain <= 2 ? "🙂" : pain <= 4 ? "😕" : pain <= 6 ? "😣" : pain <= 8 ? "😖" : "😭";
   const caption = pain <= 2 ? "Très légère douleur" : pain <= 4 ? "Douleur légère" : pain <= 6 ? "Douleur moyenne" : pain <= 8 ? "Douleur forte" : "Douleur très forte";
+  const painColor = pain <= 2 ? "#c9f7df" : pain <= 4 ? "#e4f5b5" : pain <= 6 ? "#fff0ae" : pain <= 8 ? "#ffe0b0" : "#ffdfe4";
   els.toolPanel.innerHTML = `
     <div class="health-panel">
       <div class="health-summary">
-        <div class="health-face" aria-hidden="true">${face}</div>
+        <div class="health-face" style="--pain-color:${painColor}" aria-hidden="true">${face}</div>
         <div><div class="health-level">${pain} <small>/ 10</small></div><div class="health-caption">${caption}</div></div>
         <button class="pain-readout" type="button" data-say-pain>🗣️ Dire : Douleur ${pain} / 10</button>
       </div>
       <div class="pain-slider-row">
-        <div><input class="pain-slider" id="painSlider" type="range" min="0" max="10" value="${pain}" aria-label="Niveau de douleur sur 10" /><div class="pain-scale"><span>Pas mal</span><span>Très mal</span></div></div>
+        <div class="pain-slider-wrap">
+          <input class="pain-slider" id="painSlider" type="range" min="0" max="10" value="${pain}" aria-label="Niveau de douleur sur 10" />
+          <div class="pain-scale"><span>0 · aucune</span><span>5 · moyenne</span><span>10 · très forte</span></div>
+        </div>
         <button class="secondary-action" type="button" data-say-pain>Dire ma douleur</button>
       </div>
       <div class="health-link"><div><strong>📘 SantéBD — Expliquer un soin ou un examen en BD</strong><span>Bandes dessinées faciles à lire et à comprendre.</span></div><button class="primary-action" type="button" data-healthbd>Ouvrir SantéBD ici</button></div>
@@ -1125,8 +1049,8 @@ els.repeatButton.addEventListener("click", speakSentence);
 document.querySelector("#undoButton").addEventListener("click", () => { state.sentence.pop(); updateSentence(); });
 document.querySelector("#clearButton").addEventListener("click", () => { state.sentence = []; updateSentence(); });
 document.querySelector("#saveButton").addEventListener("click", saveApp);
-document.querySelector("#editCardsButton").addEventListener("click", () => { if (!state.locked) { state.editing = !state.editing; render(); } });
-document.querySelector("#editShortcut").addEventListener("click", () => { if (!state.locked) { state.editing = !state.editing; render(); } });
+document.querySelector("#editCardsButton").addEventListener("click", () => { state.editing = !state.editing; render(); });
+document.querySelector("#editShortcut").addEventListener("click", () => { state.editing = !state.editing; render(); });
 document.querySelector("#addCardButton").addEventListener("click", addCard);
 document.querySelector("#addCategoryButton").addEventListener("click", addCategory);
 document.querySelector("#addCardForm").addEventListener("submit", confirmAddCard);
@@ -1183,25 +1107,6 @@ els.emergencyDialog.addEventListener("click", (event) => {
   if (event.target === els.emergencyDialog) closeEmergency();
 });
 els.calmModeButton.addEventListener("click", toggleCalmMode);
-const lockButton = document.querySelector("#lockButton");
-lockButton.addEventListener("click", () => {
-  if (state.suppressNextLockClick) {
-    state.suppressNextLockClick = false;
-    return;
-  }
-  if (!state.locked) {
-    setLockState(true);
-    showToast("Commandes verrouillées");
-  }
-});
-lockButton.addEventListener("pointerdown", beginUnlockHold);
-lockButton.addEventListener("pointerup", cancelUnlockHold);
-lockButton.addEventListener("pointercancel", cancelUnlockHold);
-lockButton.addEventListener("pointerleave", cancelUnlockHold);
-lockButton.addEventListener("keydown", (event) => {
-  if (event.key === " " || event.key === "Enter") beginUnlockHold(event);
-});
-lockButton.addEventListener("keyup", cancelUnlockHold);
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -1211,7 +1116,6 @@ window.addEventListener("appinstalled", () => {
   showToast("Application installée sur la tablette");
 });
 
-syncLockButton();
 updateSpeechRateUI();
 applyComfortMode();
 render();
